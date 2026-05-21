@@ -1,0 +1,173 @@
+<div class="profile-wrapper container-fluid px-4 py-4">
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-info"></div>
+  </div>
+
+  <div *ngIf="!loading && profile" class="row g-4">
+
+    <!-- ── Columna izquierda: Info usuario ── -->
+    <div class="col-12 col-lg-4">
+      <div class="am-card profile-card text-center">
+
+        <!-- Avatar -->
+        <div class="avatar-wrap" (click)="editMode && (avatarMode = !avatarMode)">
+          <img *ngIf="form.avatar || profile.avatar"
+               [src]="form.avatar || profile.avatar"
+               class="avatar-img" alt="Avatar" />
+          <div *ngIf="!form.avatar && !profile.avatar" class="avatar-placeholder">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <div *ngIf="editMode" class="avatar-overlay">
+            <i class="bi bi-camera"></i>
+          </div>
+        </div>
+
+        <!-- Selector de avatares -->
+        <div *ngIf="avatarMode && editMode" class="avatar-picker mt-2">
+          <p class="text-muted small mb-2">Elige un avatar:</p>
+          <div class="avatar-grid">
+            <div *ngFor="let opt of avatarOptions"
+                 class="avatar-option"
+                 [class.selected]="form.avatar === opt.url"
+                 (click)="selectAvatar(opt.url)">
+              <img [src]="opt.url" [alt]="opt.label" />
+            </div>
+          </div>
+          <!-- URL personalizada -->
+          <div class="mt-2">
+            <input type="text" class="form-control am-input am-input-sm"
+                   [(ngModel)]="form.avatar"
+                   placeholder="O pega una URL de imagen..." />
+          </div>
+        </div>
+
+        <!-- Nombre y descripción -->
+        <div *ngIf="!editMode">
+          <h5 class="profile-username mt-3">{{ profile.username }}</h5>
+          <p class="profile-email">{{ profile.email }}</p>
+          <p *ngIf="profile.description" class="profile-desc">
+            {{ profile.description }}
+          </p>
+          <p *ngIf="!profile.description" class="profile-desc text-muted">
+            Sin descripción aún.
+          </p>
+        </div>
+
+        <!-- Formulario de edición -->
+        <div *ngIf="editMode" class="edit-form mt-3 text-start">
+          <div class="mb-2">
+            <label class="am-label">Usuario</label>
+            <input class="form-control am-input am-input-sm"
+                   [(ngModel)]="form.username" />
+          </div>
+          <div class="mb-2">
+            <label class="am-label">Descripción <small class="text-muted">(máx. 200 caracteres)</small></label>
+            <textarea class="form-control am-input am-input-sm"
+                      [(ngModel)]="form.description"
+                      rows="3"
+                      maxlength="200"
+                      placeholder="Cuéntanos algo sobre ti..."></textarea>
+            <small class="text-muted">{{ form.description.length }}/200</small>
+          </div>
+          <div class="alert alert-danger py-1 small" *ngIf="error">{{ error }}</div>
+          <div class="d-flex gap-2 mt-2">
+            <button class="btn am-btn-primary btn-sm flex-grow-1" (click)="saveProfile()">
+              <i class="bi bi-check-lg"></i> Guardar
+            </button>
+            <button class="btn am-btn-outline btn-sm" (click)="cancelEdit()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje éxito -->
+        <div *ngIf="saveMsg" class="alert alert-success py-1 small mt-2">{{ saveMsg }}</div>
+
+        <!-- Stats -->
+        <div class="profile-stats mt-3">
+          <div>
+            <span class="stat-n">{{ profile.favorites_count || favorites.length }}</span>
+            <span class="stat-l">Favoritos</span>
+          </div>
+          <div>
+            <span class="stat-n">{{ profile.uploads_count || 0 }}</span>
+            <span class="stat-l">Subidas</span>
+          </div>
+        </div>
+
+        <!-- Botones -->
+        <div class="mt-3 d-flex flex-column gap-2">
+          <button *ngIf="!editMode"
+                  class="btn am-btn-primary w-100"
+                  (click)="editMode = true; avatarMode = false">
+            <i class="bi bi-pencil"></i> Editar Perfil
+          </button>
+          <button class="btn am-btn-danger w-100" (click)="logout()">
+            <i class="bi bi-box-arrow-right"></i> Cerrar Sesión
+          </button>
+        </div>
+
+        <!-- Info cuenta -->
+        <div class="account-info mt-3">
+          <small class="text-muted">
+            <i class="bi bi-calendar3"></i>
+            Miembro desde {{ profile.created_at | slice:0:10 }}
+          </small>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── Columna derecha: Favoritos ── -->
+    <div class="col-12 col-lg-8">
+      <div class="am-card">
+        <div class="section-header mb-3">
+          <h5><i class="bi bi-heart-fill text-danger"></i> Mis Favoritos</h5>
+          <span class="see-all">{{ favorites.length }} canciones</span>
+        </div>
+
+        <div *ngIf="favorites.length === 0" class="empty-state">
+          <i class="bi bi-heart"></i>
+          <p>No tienes favoritos aún.</p>
+          <a routerLink="/search" class="btn am-btn-primary btn-sm">
+            Explorar catálogo
+          </a>
+        </div>
+
+        <div class="row g-2" *ngIf="favorites.length > 0">
+          <div class="col-12 col-sm-6" *ngFor="let s of favorites">
+            <div class="fav-item">
+              <div class="fav-cover"><i class="bi bi-music-note"></i></div>
+              <div class="flex-grow-1 min-w-0">
+                <div class="fav-title">{{ s.title }}</div>
+                <div class="fav-artist">{{ s.artist || '—' }}</div>
+                <div class="mt-1">
+                  <span class="badge-trend" *ngIf="s.genre">{{ s.genre }}</span>
+                  <span class="text-muted small ms-1" *ngIf="s.year && s.year !== '0000'">
+                    {{ s.year }}
+                  </span>
+                </div>
+              </div>
+              <div class="fav-actions">
+                <a [href]="'https://open.spotify.com/search/' + encodeURI(s.artist + ' ' + s.title)"
+                        target="_blank" class="btn btn-xs btn-spotify" title="Spotify">
+                  <i class="bi bi-spotify"></i>
+                </a>
+                <a [href]="'https://www.youtube.com/results?search_query=' + encodeURI(s.artist + ' ' + s.title)"
+                        target="_blank" class="btn btn-xs btn-youtube" title="YouTube">
+                  <i class="bi bi-youtube"></i>
+                </a>
+                <button class="btn btn-xs btn-remove" title="Quitar"
+                        (click)="removeFavorite(s._id)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

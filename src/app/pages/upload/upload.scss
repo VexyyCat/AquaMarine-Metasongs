@@ -1,0 +1,55 @@
+.upload-wrapper { max-width: 1100px; }
+.page-title { color: #e6edf3; margin-bottom: 1.5rem; i { margin-right: 8px; color: #1f6feb; } }
+
+.drop-zone {
+  border: 2px dashed #30363d;
+  border-radius: 12px;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  background: #0d1117;
+  .drop-icon { font-size: 3rem; color: #8b949e; display: block; transition: transform 0.25s; }
+  .drop-title { font-size: 1rem; color: #e6edf3; margin: 0.75rem 0 0.25rem; word-break: break-all; }
+  .drop-sub { font-size: 0.82rem; color: #8b949e; margin: 0; }
+  &:hover { border-color: #1f6feb; background: rgba(31,111,235,0.04); .drop-icon { transform: scale(1.1); } }
+  &.dragging { border-color: #00bcd4; border-style: solid; background: rgba(0,188,212,0.07); .drop-icon { color: #00bcd4; transform: scale(1.15); } }
+  &.has-file { border-color: #3fb950; .drop-icon { color: #3fb950; } }
+}
+
+.progress-wrap {
+  margin-top: 1.25rem;
+  .am-progress { background: #21262d; border-radius: 6px; height: 10px; }
+  .progress-bar { background: linear-gradient(90deg, #1f6feb, #00bcd4); }
+  .progress-label { font-size: 0.82rem; color: #8b949e; text-align: center; margin-top: 0.4rem; }
+}
+
+.am-btn-primary { background: #1f6feb; color: #fff; border: none; &:hover { background: #388bfd; } &:disabled { opacity: 0.5; } }
+.am-btn-outline { border-color: #30363d; color: #8b949e; &:hover { background: #21262d; color: #e6edf3; } }
+
+.result-card { animation: fadeUp 0.4s ease; }
+@keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: translateY(0); } }
+
+.result-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.result-cover {
+  width: 64px; height: 64px; border-radius: 10px; flex-shrink: 0;
+  background: linear-gradient(135deg,#1a237e,#1f6feb);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.8rem; color: #90caf9; overflow: hidden;
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+.result-title { font-size: 1.1rem; font-weight: 700; margin: 0; color: #e6edf3; }
+.result-artist { font-size: 0.85rem; color: #8b949e; margin: 0; }
+
+.meta-table {
+  width: 100%; border-collapse: collapse; margin-bottom: 1.25rem;
+  tr { border-bottom: 1px solid #21262d; }
+  td { padding: 0.55rem 0.5rem; font-size: 0.88rem; }
+  td:first-child { color: #8b949e; width: 110px; i { margin-right: 6px; } }
+}
+
+.result-actions {
+  display: flex; gap: 0.5rem; flex-wrap: wrap;
+  .btn-spotify { background: #1DB954; color: #fff; border: none; &:hover { background: #17a349; } }
+  .btn-youtube { background: #FF0000; color: #fff; border: none; &:hover { background: #cc0000; } }
+}

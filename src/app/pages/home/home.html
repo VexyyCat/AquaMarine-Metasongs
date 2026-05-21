@@ -1,0 +1,224 @@
+<div class="home-wrapper">
+
+  <!-- HERO -->
+  <section class="hero-section">
+
+    <!-- Olas animadas -->
+    <div class="waves-container">
+      <svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none">
+        <defs>
+          <path id="wave"
+                d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z"/>
+        </defs>
+        <g class="wave-parallax">
+          <use href="#wave" x="48"  y="0"  class="wave1"/>
+          <use href="#wave" x="48"  y="3"  class="wave2"/>
+          <use href="#wave" x="48"  y="5"  class="wave3"/>
+          <use href="#wave" x="48"  y="7"  class="wave4"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <i class="bi bi-music-note-beamed"></i> AquaMarine
+      </h1>
+      <p class="hero-sub">Gestión y consulta de metadatos musicales</p>
+      <div class="hero-search">
+        <div class="input-group">
+          <span class="input-group-text search-icon"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control search-input"
+                placeholder="Busca una canción, artista o álbum..."
+                [(ngModel)]="query" (keyup.enter)="search()" />
+          <button class="btn btn-search" (click)="search()">Buscar</button>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-upload" routerLink="/upload">
+          <i class="bi bi-upload"></i> Subir Audio
+        </a>
+        <a class="btn btn-outline-hero btn-sm" routerLink="/search">
+          Explorar catálogo
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Spinner -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-info" role="status"></div>
+    <p class="text-muted mt-2">Cargando datos...</p>
+  </div>
+
+  <div *ngIf="!loading" class="container-fluid px-4 py-4">
+
+    <!-- FILA 1: Stats -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="am-card stat-card">
+          <i class="bi bi-music-note-list stat-icon"></i>
+          <div class="stat-value">{{ stats.total_songs }}</div>
+          <div class="stat-label">Canciones</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="am-card stat-card">
+          <i class="bi bi-search stat-icon"></i>
+          <div class="stat-value">{{ stats.total_searches }}</div>
+          <div class="stat-label">Búsquedas</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="am-card stat-card">
+          <i class="bi bi-people stat-icon"></i>
+          <div class="stat-value">{{ stats.total_artists }}</div>
+          <div class="stat-label">Artistas</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="am-card stat-card">
+          <i class="bi bi-tags stat-icon"></i>
+          <div class="stat-value">{{ stats.total_genres }}</div>
+          <div class="stat-label">Géneros</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILA 2: Tendencias + Géneros -->
+    <div class="row g-3 mb-4">
+
+      <!-- Tendencias -->
+      <div class="col-12 col-lg-8">
+        <div class="am-card h-100">
+          <div class="section-header">
+            <h5><i class="bi bi-fire text-warning"></i> Tendencias</h5>
+            <a routerLink="/search" class="see-all">Ver todo</a>
+          </div>
+          <div *ngIf="trending.length === 0" class="empty-msg mt-3">
+            Aún no hay tendencias. ¡Sube un archivo para comenzar!
+          </div>
+          <div class="row g-2 mt-1">
+            <div class="col-12 col-sm-6" *ngFor="let song of trending; let i = index">
+              <div class="trend-item">
+                <span class="trend-rank">#{{ i + 1 }}</span>
+                <div class="trend-cover"><i class="bi bi-music-note"></i></div>
+                <div class="trend-info">
+                  <div class="trend-title">{{ song.title || song.query }}</div>
+                  <div class="trend-artist">{{ song.artist || '—' }}</div>
+                </div>
+                <span class="badge-trend ms-auto">{{ song.count }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Géneros -->
+      <div class="col-12 col-lg-4">
+        <div class="am-card h-100">
+          <div class="section-header">
+            <h5><i class="bi bi-pie-chart text-info"></i> Top Géneros</h5>
+          </div>
+          <div *ngIf="topGenres.length === 0" class="empty-msg mt-2">Sin datos aún</div>
+          <div class="genres-list mt-3">
+            <div class="genre-item" *ngFor="let g of topGenres">
+              <div class="genre-name">
+                <span class="genre-dot" [style.background]="g.color"></span>
+                {{ g.genre }}
+              </div>
+              <div class="genre-bar-wrap">
+                <div class="genre-bar"
+                     [style.width.%]="g.percent"
+                     [style.background]="g.color">
+                </div>
+              </div>
+              <span class="genre-pct">{{ g.total }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- FILA 3: Canciones recientes + Acciones -->
+    <div class="row g-3 mb-4">
+
+      <div class="col-12 col-lg-8">
+        <div class="am-card">
+          <div class="section-header">
+            <h5><i class="bi bi-clock-history text-secondary"></i> Canciones Recientes</h5>
+          </div>
+          <div *ngIf="recent.length === 0" class="empty-msg mt-2">
+            No hay canciones aún.
+          </div>
+          <table *ngIf="recent.length > 0" class="table am-table mt-2">
+            <thead>
+              <tr>
+                <th>Canción</th>
+                <th>Artista</th>
+                <th>Género</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let r of recent">
+                <td><i class="bi bi-music-note me-2 text-muted"></i>{{ r.title }}</td>
+                <td class="text-muted">{{ r.artist || '—' }}</td>
+                <td><span class="badge-trend">{{ r.genre || '—' }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="col-12 col-lg-4">
+        <div class="am-card h-100">
+          <h5><i class="bi bi-lightning text-warning"></i> Acciones Rápidas</h5>
+          <div class="quick-actions mt-3">
+            <a routerLink="/upload" class="quick-btn">
+              <i class="bi bi-upload"></i>
+              <span>Subir archivo MP3/FLAC</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a routerLink="/search" class="quick-btn">
+              <i class="bi bi-search"></i>
+              <span>Buscar metadatos</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a routerLink="/register" class="quick-btn">
+              <i class="bi bi-person-plus"></i>
+              <span>Crear cuenta</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+            <a routerLink="/profile" class="quick-btn">
+              <i class="bi bi-heart"></i>
+              <span>Mis favoritos</span>
+              <i class="bi bi-chevron-right ms-auto"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FILA 4: Catálogo completo -->
+    <div class="row g-3 mb-4">
+      <div class="col-12">
+        <div class="am-card">
+          <div class="section-header mb-3">
+            <h5><i class="bi bi-collection-play text-success"></i> Catálogo</h5>
+            <span class="see-all">{{ allSongs.length }} canciones</span>
+          </div>
+          <div *ngIf="allSongs.length === 0" class="empty-msg">
+            No hay canciones en el catálogo aún.
+          </div>
+          <div class="row g-2">
+            <div class="col-12 col-sm-6 col-lg-4" *ngFor="let song of allSongs">
+              <div class="catalog-item">
+                <div class="catalog-cover">
+                  <i class="bi bi-music-note"></i>
+                </div>
+                <div class="catalog-info">
+                  <div class="catalog-title">{{ song.title }}</div>
+                  <div class="catalog-artist">{{ song.artist || '—' }}</div>
+                  <div class="catalog-meta">
+                    <span class="badge-trend">{{ song.genre || '—' }}</span>

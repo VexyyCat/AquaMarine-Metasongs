@@ -1,0 +1,67 @@
+<div class="search-wrapper container-fluid px-4 py-4">
+  <h4 class="page-title"><i class="bi bi-search"></i> Buscar</h4>
+
+  <!-- Barra de búsqueda -->
+  <div class="search-bar-wrap mb-4">
+    <div class="input-group">
+      <span class="input-group-text search-icon"><i class="bi bi-search"></i></span>
+      <input type="text" class="form-control am-input"
+             placeholder="Canción, artista, álbum o género..."
+             [(ngModel)]="query"
+             (keyup.enter)="search()"
+             (input)="query.length === 0 && loadAll()" />
+      <button class="btn am-btn-primary" (click)="search()">Buscar</button>
+    </div>
+  </div>
+
+  <!-- Spinner -->
+  <div *ngIf="loading" class="text-center py-4">
+    <div class="spinner-border text-info" role="status"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="alert alert-danger py-2 small">{{ error }}</div>
+
+  <!-- Contador -->
+  <p *ngIf="!loading" class="results-count">
+    <span *ngIf="searched">{{ results.length }} resultado(s) para <strong>"{{ query }}"</strong></span>
+    <span *ngIf="!searched">{{ results.length }} canciones en el catálogo</span>
+  </p>
+
+  <!-- Sin resultados -->
+  <div *ngIf="!loading && searched && results.length === 0" class="empty-state">
+    <i class="bi bi-emoji-frown"></i>
+    <p>No se encontraron resultados para <strong>"{{ query }}"</strong></p>
+  </div>
+
+  <!-- Resultados -->
+  <div *ngIf="!loading" class="row g-3">
+    <div class="col-12 col-md-6 col-lg-4" *ngFor="let song of results">
+      <div class="am-card song-card" (click)="goToDetail(song)">
+        <div class="song-card-header">
+          <div class="song-cover"><i class="bi bi-music-note"></i></div>
+          <div class="song-info">
+            <div class="song-title">{{ song.title }}</div>
+            <div class="song-artist">{{ song.artist || '—' }}</div>
+          </div>
+        </div>
+        <div class="song-meta">
+          <span class="badge-trend">{{ song.genre || '—' }}</span>
+          <span class="meta-item"><i class="bi bi-disc"></i> {{ song.album || '—' }}</span>
+          <span class="meta-item"><i class="bi bi-calendar3"></i> {{ song.year || '—' }}</span>
+        </div>
+        <div class="song-actions" (click)="$event.stopPropagation()">
+          <a [href]="getSpotifyUrl(song)" target="_blank" class="btn btn-sm btn-spotify">
+            <i class="bi bi-spotify"></i> Spotify
+          </a>
+          <a [href]="getYoutubeUrl(song)" target="_blank" class="btn btn-sm btn-youtube">
+            <i class="bi bi-youtube"></i> YouTube
+          </a>
+          <button class="btn btn-sm btn-info-outline" (click)="goToDetail(song)">
+            <i class="bi bi-info-circle"></i> Detalle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,112 @@
+<div class="detail-wrapper container-fluid px-4 py-4">
+
+  <!-- Volver -->
+  <a routerLink="/search" class="btn-back">
+    <i class="bi bi-arrow-left"></i> Volver al catálogo
+  </a>
+
+  <!-- Spinner -->
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-info" role="status"></div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="alert alert-danger mt-3">{{ error }}</div>
+
+  <!-- Detalle -->
+  <div *ngIf="song && !loading" class="detail-card am-card mt-3">
+    <div class="detail-layout">
+
+      <!-- Portada -->
+      <div class="detail-cover-wrap">
+        <div class="detail-cover">
+          <img *ngIf="song.cover_base64"
+               [src]="'data:image/jpeg;base64,' + song.cover_base64"
+               alt="Portada" />
+          <i *ngIf="!song.cover_base64" class="bi bi-music-note-beamed"></i>
+        </div>
+
+        <!-- Acciones -->
+        <div class="cover-actions mt-3">
+          <button class="btn btn-fav w-100 mb-2"
+                  [class.active]="isFavorite"
+                  (click)="toggleFavorite()">
+            <i class="bi {{ isFavorite ? 'bi-heart-fill' : 'bi-heart' }}"></i>
+            {{ isFavorite ? 'En favoritos' : 'Agregar a favoritos' }}
+          </button>
+          <button class="btn btn-zip w-100" (click)="downloadZip()">
+            <i class="bi bi-download"></i> Descargar ZIP
+          </button>
+        </div>
+
+        <!-- Mensaje favorito -->
+        <div *ngIf="favMessage" class="fav-msg mt-2">{{ favMessage }}</div>
+      </div>
+
+      <!-- Info -->
+      <div class="detail-info">
+        <h2 class="detail-title">{{ song.title }}</h2>
+        <p class="detail-artist">{{ song.artist || 'Artista desconocido' }}</p>
+
+        <div class="detail-badges mb-3">
+          <span class="badge-trend" *ngIf="song.genre">{{ song.genre }}</span>
+          <span class="badge-format">{{ song.file_format?.toUpperCase() }}</span>
+          <span class="badge-year" *ngIf="song.year && song.year !== '0000'">{{ song.year }}</span>
+        </div>
+
+        <table class="meta-table">
+          <tr>
+            <td><i class="bi bi-disc"></i> Álbum</td>
+            <td>{{ song.album || '—' }}</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-hash"></i> Pista</td>
+            <td>{{ song.track || '—' }}</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-calendar3"></i> Año</td>
+            <td>{{ (song.year && song.year !== '0000') ? song.year : '—' }}</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-tag"></i> Género</td>
+            <td>{{ song.genre || '—' }}</td>
+          </tr>
+          <tr *ngIf="song.country">
+            <td><i class="bi bi-globe"></i> País</td>
+            <td>{{ song.country }}</td>
+          </tr>
+          <tr *ngIf="song.length">
+            <td><i class="bi bi-clock"></i> Duración</td>
+            <td>{{ (song.length / 1000 / 60 | number:'1.0-0') }}:{{ ((song.length / 1000) % 60 | number:'2.0-0') }} min</td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-hdd"></i> Tamaño</td>
+            <td>{{ (song.file_size / 1024 / 1024 | number:'1.2-2') }} MB</td>
+          </tr>
+          <tr *ngIf="song.musicbrainz_id">
+            <td><i class="bi bi-link-45deg"></i> MusicBrainz</td>
+            <td>
+              <a [href]="'https://musicbrainz.org/recording/' + song.musicbrainz_id"
+                 target="_blank" class="text-info small">
+                Ver en MusicBrainz <i class="bi bi-box-arrow-up-right"></i>
+              </a>
+            </td>
+          </tr>
+        </table>
+
+        <!-- Links streaming -->
+        <div class="streaming-links mt-3">
+          <h6 class="text-muted mb-2">Escuchar en:</h6>
+          <div class="d-flex gap-2 flex-wrap">
+            <a [href]="getSpotifyUrl()" target="_blank" class="btn btn-sm btn-spotify">
+              <i class="bi bi-spotify"></i> Spotify
+            </a>
+            <a [href]="getYoutubeUrl()" target="_blank" class="btn btn-sm btn-youtube">
+              <i class="bi bi-youtube"></i> YouTube
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,119 @@
+<div class="upload-wrapper container-fluid px-4 py-4">
+  <h4 class="page-title"><i class="bi bi-upload"></i> Subir Archivo de Audio</h4>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="am-card">
+
+        <!-- Alerta si no está logueado -->
+        <div class="alert alert-warning py-2 small mb-3" *ngIf="!isLoggedIn()">
+          <i class="bi bi-exclamation-triangle"></i>
+          Debes <a routerLink="/login">iniciar sesión</a> para subir archivos.
+        </div>
+
+        <!-- Drop Zone -->
+        <div class="drop-zone"
+             [class.dragging]="isDragging"
+             [class.has-file]="file && !loading"
+             (click)="fileInput.click()"
+             (dragover)="onDragOver($event)"
+             (dragleave)="onDragLeave($event)"
+             (drop)="onDrop($event)">
+          <i class="bi {{ file ? 'bi-file-earmark-music' : 'bi-cloud-upload' }} drop-icon"></i>
+          <p class="drop-title">{{ file ? file.name : 'Arrastra tu archivo aquí' }}</p>
+          <p class="drop-sub" *ngIf="!file">o haz clic para seleccionar · MP3, FLAC, OGG</p>
+          <p class="drop-sub" *ngIf="file">{{ (file.size / 1024 / 1024).toFixed(2) }} MB</p>
+        </div>
+        <input #fileInput type="file" hidden
+               (change)="onFileSelected($event)" accept=".mp3,.flac,.ogg" />
+
+        <!-- Error -->
+        <div class="alert alert-danger py-2 small mt-2" *ngIf="error">
+          <i class="bi bi-x-circle"></i> {{ error }}
+        </div>
+
+        <!-- Barra de progreso -->
+        <div class="progress-wrap" *ngIf="loading">
+          <div class="progress am-progress mt-3">
+            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                 [style.width.%]="progress"></div>
+          </div>
+          <p class="progress-label">Analizando... {{ progress }}%</p>
+        </div>
+
+        <!-- Botones -->
+        <div class="mt-3 d-flex gap-2">
+          <button class="btn am-btn-primary"
+                  (click)="upload()" [disabled]="!file || loading">
+            <i class="bi bi-{{ loading ? 'hourglass-split' : 'cpu' }}"></i>
+            {{ loading ? 'Procesando...' : 'Extraer Metadatos' }}
+          </button>
+          <button class="btn btn-outline-secondary am-btn-outline"
+                  *ngIf="file && !loading" (click)="clear()">
+            <i class="bi bi-x-circle"></i> Limpiar
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Resultado -->
+    <div class="col-12 col-lg-6" *ngIf="metadata && !loading">
+      <div class="am-card result-card">
+        <div class="result-header">
+
+          <!-- Portada -->
+          <div class="result-cover">
+            <img *ngIf="metadata.cover"
+                 [src]="'data:image/jpeg;base64,' + metadata.cover"
+                 alt="Portada" />
+            <i *ngIf="!metadata.cover" class="bi bi-music-note-beamed"></i>
+          </div>
+
+          <div>
+            <h5 class="result-title">{{ metadata.title || 'Sin título' }}</h5>
+            <p class="result-artist">{{ metadata.artist || 'Artista desconocido' }}</p>
+          </div>
+        </div>
+
+        <table class="meta-table">
+          <tr><td><i class="bi bi-person"></i> Artista</td>
+              <td>{{ metadata.artist || '—' }}</td></tr>
+          <tr><td><i class="bi bi-disc"></i> Álbum</td>
+              <td>{{ metadata.album || '—' }}</td></tr>
+          <tr><td><i class="bi bi-calendar3"></i> Año</td>
+              <td>{{ metadata.year || '—' }}</td></tr>
+          <tr><td><i class="bi bi-tag"></i> Género</td>
+              <td>{{ metadata.genre || '—' }}</td></tr>
+          <tr><td><i class="bi bi-hash"></i> Pista</td>
+              <td>{{ metadata.track || '—' }}</td></tr>
+          <tr *ngIf="metadata.country"><td><i class="bi bi-globe"></i> País</td>
+              <td>{{ metadata.country }}</td></tr>
+          <tr *ngIf="metadata.musicbrainz_id">
+              <td><i class="bi bi-link-45deg"></i> MusicBrainz</td>
+              <td>
+                <a [href]="'https://musicbrainz.org/recording/' + metadata.musicbrainz_id"
+                  target="_blank" class="text-info small">
+                  Ver en MusicBrainz
+                </a>
+              </td>
+          </tr>
+        </table>
+
+        <div class="result-actions">
+          <button class="btn am-btn-primary btn-sm" (click)="downloadZip()"
+                  *ngIf="songId">
+            <i class="bi bi-download"></i> Descargar ZIP
+          </button>
+          <a [href]="spotifyUrl" target="_blank" class="btn btn-sm btn-spotify">
+            <i class="bi bi-spotify"></i> Spotify
+          </a>
+          <a [href]="youtubeUrl" target="_blank" class="btn btn-sm btn-youtube">
+            <i class="bi bi-youtube"></i> YouTube
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

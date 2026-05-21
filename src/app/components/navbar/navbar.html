@@ -1,0 +1,70 @@
+<nav class="navbar navbar-expand-lg am-navbar">
+  <div class="container-fluid px-4">
+
+    <!-- Logo -->
+    <a class="navbar-brand am-brand" routerLink="/">
+      <i class="bi bi-music-note-beamed"></i> AquaMarine
+    </a>
+
+    <!-- Toggler móvil -->
+    <button class="navbar-toggler am-toggler" type="button"
+            (click)="menuOpen = !menuOpen">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <!-- Links -->
+    <div class="collapse navbar-collapse" [class.show]="menuOpen">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/" routerLinkActive="active"
+             [routerLinkActiveOptions]="{exact:true}">
+            <i class="bi bi-house-door"></i> Inicio
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/search" routerLinkActive="active">
+            <i class="bi bi-search"></i> Buscar
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/upload" routerLinkActive="active">
+            <i class="bi bi-upload"></i> Subir Audio
+          </a>
+        </li>
+      </ul>
+
+      <!-- Auth -->
+      <ul class="navbar-nav ms-auto align-items-center">
+        <ng-container *ngIf="!isLoggedIn()">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login">
+              <i class="bi bi-box-arrow-in-right"></i> Login
+            </a>
+          </li>
+          <li class="nav-item">
+            <a class="btn am-btn-accent ms-2" routerLink="/register">Registro</a>
+          </li>
+        </ng-container>
+
+        <ng-container *ngIf="isLoggedIn()">
+          <li class="nav-item">
+            <a class="nav-link d-flex align-items-center gap-2" routerLink="/profile">
+              <!-- Avatar -->
+              <img *ngIf="avatar" [src]="avatar"
+                   class="nav-avatar" alt="avatar" />
+              <div *ngIf="!avatar" class="nav-avatar-placeholder">
+                <i class="bi bi-person-fill"></i>
+              </div>
+              {{ getUsername() }}
+            </a>
+          </li>
+          <li class="nav-item">
+            <button class="btn btn-sm am-btn-danger ms-2" (click)="logout()">
+              <i class="bi bi-box-arrow-right"></i> Salir
+            </button>
+          </li>
+        </ng-container>
+      </ul>
+    </div>
+  </div>
+</nav>

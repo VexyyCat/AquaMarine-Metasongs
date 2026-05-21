@@ -1,0 +1,47 @@
+:root {
+  --am-bg:        #0d1117;
+  --am-surface:   #161b22;
+  --am-border:    #21262d;
+  --am-primary:   #1f6feb;
+  --am-accent:    #00bcd4;
+  --am-text:      #e6edf3;
+  --am-muted:     #8b949e;
+  --am-success:   #3fb950;
+  --am-card-hover:#1c2128;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background-color: var(--am-bg);
+  color: var(--am-text);
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  margin: 0;
+}
+
+a { color: var(--am-accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* Cards oscuras globales */
+.am-card {
+  background: var(--am-surface);
+  border: 1px solid var(--am-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: background 0.2s, transform 0.2s;
+  &:hover { background: var(--am-card-hover); }
+}
+
+/* Badges de tendencia */
+.badge-trend {
+  background: rgba(0,188,212,0.15);
+  color: var(--am-accent);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--am-bg); }
+::-webkit-scrollbar-thumb { background: var(--am-border); border-radius: 3px; }

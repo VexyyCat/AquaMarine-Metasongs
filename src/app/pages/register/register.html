@@ -1,0 +1,32 @@
+<div class="auth-wrapper">
+  <div class="auth-card am-card">
+    <div class="auth-logo"><i class="bi bi-music-note-beamed"></i> AquaMarine</div>
+    <h5 class="auth-title">Crear Cuenta</h5>
+
+    <div class="alert alert-danger py-2 small" *ngIf="error">{{ error }}</div>
+
+    <div class="mb-3">
+      <label class="form-label am-label">Usuario</label>
+      <input class="form-control am-input" [(ngModel)]="username" placeholder="tunombre" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label am-label">Email</label>
+      <input type="email" class="form-control am-input" [(ngModel)]="email" placeholder="tu@email.com" />
+    </div>
+    <div class="mb-3">
+      <label class="form-label am-label">Contraseña</label>
+      <input type="password" class="form-control am-input" [(ngModel)]="password" placeholder="••••••••" />
+    </div>
+    <div class="mb-4">
+      <label class="form-label am-label">Confirmar Contraseña</label>
+      <input type="password" class="form-control am-input" [(ngModel)]="confirm" placeholder="••••••••" />
+    </div>
+
+    <button class="btn am-btn-primary w-100 mb-3" (click)="register()">
+      <i class="bi bi-person-plus"></i> Crear Cuenta
+    </button>
+    <p class="text-center small" style="color:#8b949e">
+      ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </div>
+</div>

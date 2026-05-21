@@ -1,0 +1,59 @@
+/* Estilos de botones para song-detail */
+.detail-cover-wrap {
+	.cover-actions {
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0.5rem;
+			font-weight: 600;
+			border-radius: 0.4rem;
+			transition: background-color .15s ease, color .15s ease, opacity .15s ease;
+		}
+
+		/* Botón favorito: apariencia outline cuando no está activo, relleno cuando es favorito */
+		.btn-fav {
+			background: #ffffff;
+			color: #c82333;
+			border: 1px solid #c82333;
+		}
+
+		.btn-fav:hover {
+			background: rgba(200,35,51,0.06);
+		}
+
+		.btn-fav.active {
+			background: #c82333;
+			color: #ffffff;
+			border-color: #b71c1c;
+		}
+
+		/* Icono dentro del botón favorito */
+		.btn-fav .bi {
+			font-size: 1.05rem;
+		}
+
+		/* Botón Descargar ZIP: color verde para acción de descarga */
+		.btn-zip {
+			background: #198754;
+			color: #ffffff;
+			border: 1px solid rgba(0,0,0,0.06);
+		}
+
+		.btn-zip:hover {
+			background: #157347;
+			color: #fff;
+		}
+
+		.btn-zip .bi {
+			font-size: 1.05rem;
+		}
+	}
+}
+
+/* Mensaje pequeño de favorito */
+.fav-msg {
+	color: #6c757d;
+	font-size: 0.95rem;
+}
+
