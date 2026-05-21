@@ -19,5 +19,7 @@ app.register_blueprint(trends_bp,    url_prefix="/trends")
 def root():
     return {"message": "AquAPI", "status": "running"}
 
+#if __name__ == "__main__":
+#    app.run(debug=True, port=8000)
 if __name__ == "__main__":
-    app.run(debug=True, port=8000)
+    app.run(debug=False, host='0.0.0.0', port=8000)
